@@ -1,0 +1,44 @@
+package com.example.demo.Controllers;
+
+
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.example.demo.Entity.User;
+import com.example.demo.Services.OrderService;
+
+import java.util.Map;
+@RestController
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true") // Allow cross-origin requests
+@RequestMapping("/api/orders")
+public class OrderController {
+@Autowired
+private OrderService orderService;
+
+@GetMapping
+public ResponseEntity<Map<String, Object>> getOrdersForUser (HttpServletRequest request) {
+try {
+// Retrieve the authenticated user from the request
+	User authenticatedUser = (User) request.getAttribute("authenticatedUser");
+// Handle unauthenticated requests
+	if (authenticatedUser == null) {
+
+		return ResponseEntity.status (401).body (Map.of("error", "User not authenticated"));
+	}
+// Fetch orders for the user via the service layer
+	Map<String, Object> response = orderService.getordersForUser(authenticatedUser);
+// Return the response with HTTP 200 OK
+	return ResponseEntity.ok(response);
+} catch (IllegalArgumentException e) {
+// Handle cases where user details are invalid or missing
+	return ResponseEntity.status (400).body (Map.of("error", e.getMessage()));
+} catch (Exception e) {
+// Handle unexpected exceptions
+	e.printStackTrace();
+	return ResponseEntity.status (500).body (Map.of("error", "An unexpected error occurred"));
+}
+}
+}
